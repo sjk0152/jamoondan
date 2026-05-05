@@ -1,0 +1,9 @@
+{
+  "name": "yuseon-q2-web-final",
+  "version": "1.0.0",
+  "private": true,
+  "description": "유선 자문단 2분기 운영 프로그램 — Vercel/GitHub 배포용 최종본 (HTA·데스크톱 제외)",
+  "engines": {
+    "node": ">=18"
+  }
+}

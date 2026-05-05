@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>관리자 — 유선 자문단 2분기 운영 프로그램</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+        background: linear-gradient(175deg, #e8f5f1 0%, #f1f7ff 100%);
+        color: #1e293b;
+      }
+      .container { max-width: 1240px; margin: 0 auto; padding: 20px; }
+      .hero {
+        background: linear-gradient(128deg, #0d9488 0%, #0f766e 100%);
+        color: #fff;
+        padding: 18px 22px;
+        border-radius: 14px;
+        margin-bottom: 16px;
+        box-shadow: 0 10px 34px rgba(5,150,105,0.2);
+      }
+      .hero h1 { margin: 0; font-size: 20px; font-weight: 800; }
+      .hero p { margin: 8px 0 0; font-size: 13px; opacity: 0.9; }
+      .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        border: 1px solid rgba(13,148,136,0.12);
+        box-shadow: 0 8px 28px rgba(15,23,42,0.07);
+      }
+      .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      label { display: block; margin: 14px 0 6px; font-weight: 800; font-size: 13px; color: #0f766e; }
+      input[type=password] {
+        width: 100%;
+        max-width: 400px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font: inherit;
+      }
+      input[type=password]:focus {
+        outline: none;
+        border-color: #14b8a6;
+        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+      }
+      .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+      button, .btn {
+        border-radius: 10px;
+        border: none;
+        padding: 9px 16px;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
+        color: #fff;
+        box-shadow: 0 3px 12px rgba(5,150,105,0.32);
+      }
+      .secondary { border: 1px solid #bae6fd; background: #fff !important; color: #0369a1 !important; }
+      .msg { margin-top: 12px; min-height: 20px; font-weight: 700; font-size: 14px; }
+      .msg.ok { color: #059669; }
+      .msg.err { color: #c2410c; }
+      .tbl-wrap {
+        overflow: auto;
+        max-height: 62vh;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        margin-top: 14px;
+      }
+      table { width: max(1100px, 100%); border-collapse: collapse; }
+      th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 8px; text-align: left; vertical-align: top; font-size: 12px; }
+      th {
+        background: linear-gradient(180deg, #f0fdfa 0%, #ecfeff 100%);
+        color: #115e59;
+        font-weight: 800;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      tr:nth-child(even) { background: #fafdff; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="hero">
+        <h1>관리자 — 유선 자문단 2분기 운영 프로그램</h1>
+        <p>등록 현황을 확인하고 필요 시 표 데이터를 내보낼 수 있습니다.</p>
+      </div>
+
+      <div class="card" id="loginCard">
+        <div class="topbar">
+          <strong style="color:#134e4a;font-size:16px;">로그인</strong>
+          <a class="btn secondary" href="./index.html" style="font-weight:800;">등록 페이지</a>
+        </div>
+        <label for="password">비밀번호</label>
+        <input id="password" type="password" placeholder="비밀번호 입력" autocomplete="current-password" />
+        <div class="actions">
+          <button id="loginBtn" type="button" class="btn-primary">로그인</button>
+        </div>
+        <div id="msgLogin" class="msg"></div>
+      </div>
+
+      <div class="card" id="adminCard" style="display:none;">
+        <div class="topbar">
+          <strong style="color:#134e4a;font-size:16px;">등록 목록</strong>
+          <div class="actions">
+            <button id="exportBtn" type="button" class="btn-primary">엑셀 내보내기</button>
+            <button id="logoutBtn" type="button" class="secondary">로그아웃</button>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:48px;">No</th>
+                <th style="width:150px;">등록일시</th>
+                <th style="width:90px;">이름</th>
+                <th style="width:200px;">조 선택</th>
+                <th>장단점(요약)</th>
+                <th>Sales(요약)</th>
+                <th style="width:70px;">S첨부</th>
+                <th>VMD(요약)</th>
+                <th style="width:70px;">V첨부</th>
+                <th style="width:160px;">운영 건의</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function esc(value) {
+        const div = document.createElement("div");
+        div.textContent = value ?? "";
+        return div.innerHTML.replace(/\r|\n/g, (m) => (m === "\n" ? " " : ""));
+      }
+
+      function setMsgLogin(text, ok) {
+        const msg = document.getElementById("msgLogin");
+        msg.textContent = text || "";
+        msg.className = "msg " + (ok === true ? "ok" : ok === false ? "err" : "");
+      }
+
+      async function renderRows() {
+        const res = await fetch("/api/admin/list");
+        if (!res.ok) throw new Error("권한 없음");
+        const rows = await res.json();
+        const tbody = document.getElementById("rows");
+        tbody.innerHTML = rows
+          .map(
+            (r, idx) => `
+          <tr>
+            <td>${esc(idx + 1)}</td>
+            <td>${esc(r.createdAt)}</td>
+            <td>${esc(r.name)}</td>
+            <td title="${esc(r.team)}">${esc(r.team)}</td>
+            <td title="${esc(r.competitive_product)}">${esc(r.competitive_product)}</td>
+            <td title="${esc(r.sales_comm_text)}">${esc(r.sales_comm_text)}</td>
+            <td>${esc(r.sales_file_count)} (${esc(r.sales_file_names || "-")})</td>
+            <td title="${esc(r.vmd_text)}">${esc(r.vmd_text)}</td>
+            <td>${esc(r.vmd_file_count)} (${esc(r.vmd_file_names || "-")})</td>
+            <td title="${esc(r.advisory_notes)}">${esc(r.advisory_notes)}</td>
+          </tr>`,
+          )
+          .join("");
+      }
+
+      function showAdmin() {
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("adminCard").style.display = "block";
+        renderRows().catch(() => {
+          setMsgLogin("목록 조회에 실패했습니다.", false);
+        });
+      }
+
+      document.getElementById("loginBtn").addEventListener("click", async () => {
+        const input = document.getElementById("password").value;
+        try {
+          const res = await fetch("/api/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: input }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setMsgLogin(data.message || "로그인 실패", false);
+            return;
+          }
+          setMsgLogin("", true);
+          showAdmin();
+        } catch (_e) {
+          setMsgLogin("서버 연결에 실패했습니다.", false);
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await fetch("/api/admin/logout", { method: "POST" });
+        window.location.reload();
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        window.location.href = "/api/admin/export";
+      });
+
+      fetch("/api/admin/list").then((res) => {
+        if (res.ok) showAdmin();
+      });
+    </script>
+  </body>
+</html>
